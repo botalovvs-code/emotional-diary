@@ -10,6 +10,31 @@ Material 3 интерфейс со светлой и тёмной темой, Fi
 > Firebase и подпись релизов опциональны: без конфигурации и секретов приложение,
 > тесты и публичный CI работают без ошибок.
 
+**Демо:** [emotional-diary-production.up.railway.app](https://emotional-diary-production.up.railway.app) ·
+**CI:** [![Flutter CI](https://github.com/botalovvs-code/emotional-diary/actions/workflows/flutter-ci.yml/badge.svg?branch=main)](https://github.com/botalovvs-code/emotional-diary/actions/workflows/flutter-ci.yml) ·
+**Безопасность:** [SECURITY.md](SECURITY.md)
+
+## Демо и деплой на Railway
+
+Web-версия опубликована на Railway как статический **Website** (Railway раздаёт
+`build/web` с edge; серверная БД не нужна — записи хранятся в браузере
+пользователя через IndexedDB/OPFS). Исходники: [github.com/botalovvs-code/emotional-diary](https://github.com/botalovvs-code/emotional-diary).
+
+Обновление сайта из корня проекта (нужен [Railway CLI](https://docs.railway.com/cli) и `railway login`):
+
+```bash
+flutter build web --release
+# с Firebase Analytics на web: flutter build web --release --dart-define-from-file=.env
+railway up build/web --path-as-root --no-gitignore --website --service emotional-diary -y
+```
+
+- `--no-gitignore` обязателен, потому что `build/` игнорируется Git.
+- `FIREBASE_WEB_*` передаются на этапе сборки (`.env` / `--dart-define-from-file`),
+  а не через переменные Railway: без них приложение работает с no-op телеметрией.
+- Публичный CI (`.github/workflows/flutter-ci.yml`) работает без секретов;
+  секреты подписи и Firebase нужны только для релизного workflow
+  (`.github/workflows/flutter-release.yml`).
+
 ## Скриншоты
 
 Сняты с реальной release-сборки Flutter Web (Chrome, ширина 390 dp, локаль `ru-RU`,
