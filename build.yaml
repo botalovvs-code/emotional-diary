@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO-8601 text keeps microsecond precision and the UTC/local nature
+          # of timestamps (the default integer mode stores whole seconds only).
+          store_date_time_values_as_text: true
+          # Treat drift generator warnings (for example, invalid SQL) as errors.
+          fatal_warnings: true

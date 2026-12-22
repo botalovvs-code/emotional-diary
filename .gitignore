@@ -1,0 +1,63 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code
+.vscode/
+
+# Flutter/Dart/Pub related
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+doc/api/
+
+# Generated localization files are produced by `flutter pub get` /
+# `flutter gen-l10n`; drift's `.g.dart` files are produced by build_runner.
+# Both are intentionally kept in the repository so the project can be
+# inspected and analyzed immediately after cloning.
+
+# Platform build outputs (Android/iOS/web sources are tracked).
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+web/.dart_tool/
+
+# Local environment, Firebase project files and signing material.
+# They are supplied locally or through GitHub Secrets, never committed.
+.env
+.env.*
+!.env.example
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+ios/Runner/*.mobileprovision
+ios/ExportOptions.plist
+android/key.properties
+*.jks
+*.keystore
+
+# Fastlane run artifacts
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/test_output/

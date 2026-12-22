@@ -1,0 +1,130 @@
+require "base64"
+require "time"
+require "tmpdir"
+
+default_platform(:android)
+
+# ---------------------------------------------------------------------------
+# beta_android
+#   Builds a release APK and distributes it with Firebase App Distribution.
+#
+# Required environment variables:
+#   FIREBASE_APP_ID_ANDROID   Firebase Android App ID (1:...:android:...)
+#   FIREBASE_TOKEN            Firebase CLI token (or run `firebase login` first)
+#   FIREBASE_TESTERS_GROUPS   Comma-separated tester groups (default: testers)
+# Optional:
+#   FIREBASE_TESTERS          Comma-separated tester e-mails
+#   RELEASE_NOTES             Release notes shown in App Distribution
+# ---------------------------------------------------------------------------
+platform :android do
+  desc "Build a release APK and upload it to Firebase App Distribution"
+  lane :beta_android do
+    app_id = ENV["FIREBASE_APP_ID_ANDROID"].to_s
+    UI.user_error!("FIREBASE_APP_ID_ANDROID is required for beta_android") if app_id.empty?
+
+    sh("flutter", "pub", "get")
+    sh("flutter", "build", "apk", "--release")
+
+    apk_path = "build/app/outputs/flutter-apk/app-release.apk"
+    UI.user_error!("APK was not built: #{apk_path}") unless File.exist?(apk_path)
+
+    options = {
+      app: app_id,
+      android_artifact_path: apk_path,
+      release_notes: ENV.fetch("RELEASE_NOTES", "Beta build #{Time.now.utc.iso8601}"),
+    }
+
+    groups = ENV.fetch("FIREBASE_TESTERS_GROUPS", "testers").to_s
+    options[:groups] = groups unless groups.empty?
+
+    testers = ENV.fetch("FIREBASE_TESTERS", "").to_s
+    options[:testers] = testers unless testers.empty?
+
+    firebase_token = ENV.fetch("FIREBASE_TOKEN", "").to_s
+    options[:firebase_cli_token] = firebase_token unless firebase_token.empty?
+
+    firebase_app_distribution(**options)
+  end
+end
+
+# ---------------------------------------------------------------------------
+# beta_ios
+#   Builds a signed IPA and uploads it to TestFlight.
+#
+# Required environment variables:
+#   IOS_TEAM_ID                          Apple Developer Team ID
+#   IOS_BUNDLE_ID                        App bundle id (default: com.example.emotionalDiary)
+#   APP_STORE_CONNECT_KEY_ID             App Store Connect API key id
+#   APP_STORE_CONNECT_ISSUER_ID          App Store Connect API issuer id
+#   APP_STORE_CONNECT_API_KEY_BASE64     Base64 of the .p8 API key
+# Optional signing with fastlane match:
+#   IOS_MATCH_GIT_URL, IOS_MATCH_PASSWORD (mapped to MATCH_PASSWORD)
+#   without match, certificates/profiles must be installed locally.
+# Optional:
+#   IOS_EXPORT_OPTIONS_PLIST             Default: ios/ExportOptions.plist
+# ---------------------------------------------------------------------------
+platform :ios do
+  desc "Build a signed IPA and upload it to TestFlight"
+  lane :beta_ios do
+    team_id = ENV["IOS_TEAM_ID"].to_s
+    UI.user_error!("IOS_TEAM_ID is required for beta_ios") if team_id.empty?
+
+    bundle_id = ENV.fetch("IOS_BUNDLE_ID", "com.example.emotionalDiary")
+    match_url = ENV["IOS_MATCH_GIT_URL"].to_s
+    match_password = ENV["IOS_MATCH_PASSWORD"].to_s
+
+    if !match_url.empty? && !match_password.empty?
+      ENV["MATCH_PASSWORD"] = match_password
+      sync_code_signing(
+        type: "appstore",
+        git_url: match_url,
+        app_identifier: bundle_id,
+        team_id: team_id,
+        readonly: true
+      )
+    else
+      UI.important(
+        "IOS_MATCH_GIT_URL / IOS_MATCH_PASSWORD are not set; " \
+        "using signing assets already installed on this Mac."
+      )
+    end
+
+    sh("flutter", "pub", "get")
+
+    export_options = ENV.fetch("IOS_EXPORT_OPTIONS_PLIST", "ios/ExportOptions.plist")
+    UI.user_error!("Export options plist not found: #{export_options}") unless File.exist?(export_options)
+    sh("flutter", "build", "ipa", "--release", "--export-options-plist=#{export_options}")
+
+    ipa_path = Dir.glob("build/ios/ipa/*.ipa").first
+    UI.user_error!("No IPA found in build/ios/ipa") if ipa_path.nil?
+
+    api_key_id = ENV["APP_STORE_CONNECT_KEY_ID"].to_s
+    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"].to_s
+    key_base64 = ENV["APP_STORE_CONNECT_API_KEY_BASE64"].to_s
+
+    upload_options = {
+      ipa: ipa_path,
+      skip_waiting_for_build_processing: true,
+      skip_submission: true,
+    }
+
+    if !api_key_id.empty? && !issuer_id.empty? && !key_base64.empty?
+      key_path = File.join(Dir.tmpdir, "app_store_connect_api_key.p8")
+      File.write(key_path, Base64.decode64(key_base64))
+      upload_options[:api_key] = app_store_connect_api_key(
+        key_id: api_key_id,
+        issuer_id: issuer_id,
+        key_filepath: key_path,
+        duration: 1200,
+        in_house: false
+      )
+    else
+      UI.important(
+        "APP_STORE_CONNECT_* variables are not set; " \
+        "Fastlane will use an existing App Store Connect session or Apple ID."
+      )
+    end
+
+    upload_to_testflight(**upload_options)
+  end
+end

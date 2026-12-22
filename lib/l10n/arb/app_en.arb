@@ -1,0 +1,73 @@
+{
+  "@@locale": "en",
+  "appTitle": "Emotional Diary",
+  "@appTitle": {
+    "description": "Application name shown in the title bar and task switcher."
+  },
+  "journalTab": "Journal",
+  "@journalTab": {
+    "description": "Label of the journal tab in the bottom navigation bar."
+  },
+  "reportTab": "Report",
+  "@reportTab": {
+    "description": "Label of the weekly report tab in the bottom navigation bar."
+  },
+  "addTab": "Add",
+  "@addTab": {
+    "description": "Label of the add-entry tab in the bottom navigation bar."
+  },
+  "addEntryTitle": "New entry",
+  "addEntryPrompt": "How are you feeling?",
+  "emotionHappy": "Happy",
+  "emotionSad": "Sad",
+  "emotionAngry": "Angry",
+  "emotionAnxious": "Anxious",
+  "emotionCalm": "Calm",
+  "emotionExcited": "Excited",
+  "emotionTired": "Tired",
+  "emotionNeutral": "Neutral",
+  "intensityLabel": "Intensity",
+  "noteLabel": "Note (optional)",
+  "noteHint": "What influenced your mood?",
+  "saveButton": "Save",
+  "savingButton": "Saving…",
+  "entrySavedMessage": "Entry added",
+  "saveEntryError": "Could not save the entry. Please try again.",
+  "emptyJournalTitle": "No entries yet. Add your first emotion!",
+  "addButton": "Add entry",
+  "deleteEntryTooltip": "Delete entry",
+  "deleteDialogTitle": "Delete this entry?",
+  "deleteDialogMessage": "The entry will be permanently deleted.",
+  "cancelButton": "Cancel",
+  "deleteButton": "Delete",
+  "entryDeletedMessage": "Entry deleted",
+  "deleteEntryError": "Could not delete the entry. Please try again.",
+  "entriesLoadError": "Could not load entries.",
+  "reportLoadError": "Could not load the weekly report.",
+  "retryButton": "Retry",
+  "emptyReportTitle": "No data for this week",
+  "weeklyStatsTitle": "Weekly report (Mon — Sun)",
+  "@weeklyStatsTitle": {
+    "description": "Heading of the weekly report screen."
+  },
+  "summaryTitle": "Summary",
+  "chartTitle": "Entries by emotion",
+  "chartSemanticsLabel": "Bar chart with the number of entries for each emotion",
+  "countsTitle": "Emotion counts",
+  "totalEntriesLabel": "Total entries",
+  "averageIntensityLabel": "Average intensity",
+  "dominantEmotionLabel": "Dominant emotion",
+  "settingsTooltip": "Settings",
+  "settingsTitle": "Settings",
+  "telemetryTitle": "Telemetry",
+  "telemetryDescription": "Analytics and crash reports are configured at build time. Add Firebase configuration to enable them.",
+  "analyticsStatusLabel": "Analytics",
+  "crashlyticsStatusLabel": "Crashlytics",
+  "statusConnected": "Connected",
+  "statusNotConfigured": "Not configured",
+  "testErrorButton": "Trigger test error",
+  "testErrorDialogTitle": "Trigger a test error?",
+  "testErrorDialogMessage": "A non-fatal error will be sent to Crashlytics. Use this only to verify error reporting.",
+  "testErrorSentMessage": "Test error sent to Crashlytics",
+  "testErrorNotConfiguredMessage": "Crashlytics is not configured; the test error was not sent."
+}
